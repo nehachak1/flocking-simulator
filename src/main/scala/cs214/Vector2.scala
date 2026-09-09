@@ -15,16 +15,10 @@ case class Vector2(val x: Float, val y: Float):
   def *(that: Vector2) = this.x * that.x + this.y * that.y
   def /(scale: Float) = this * (1 / scale)
 
-  val squaredNorm = this.x * this.x + this.y * this.y
-  val norm = sqrt(squaredNorm).toFloat
+  val norm2 = this.x * this.x + this.y * this.y
+  val norm = sqrt(norm2).toFloat
   def normalized = if norm == 0 then Vector2.Zero else this / norm
-
-  def squaredDistanceTo(that: Vector2): Float =
-    val xTerm = this.x - that.x
-    val yTerm = this.y - that.y
-    xTerm * xTerm + yTerm * yTerm
-
-  def distanceTo(that: Vector2): Float = sqrt(squaredDistanceTo(that)).toFloat
+  def distanceTo(that: Vector2): Float = (this - that).norm
 
   /** Returns the anticlockwise angle between this vector and `that`, in
     * radians.

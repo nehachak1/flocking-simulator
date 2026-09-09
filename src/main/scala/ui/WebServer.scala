@@ -10,8 +10,8 @@ import upickle.default.*
 import java.awt.Color
 
 object WebServer extends cask.MainRoutes:
-  override def host: String = sys.env.getOrElse("BOIDS_HOST", "127.0.0.1")
-  override def port: Int = sys.env.get("BOIDS_PORT").map(_.toInt).getOrElse(8080)
+  override def host: String = sys.env.getOrElse("CS214_HOST", "127.0.0.1")
+  override def port: Int = sys.env.get("CS214_PORT").map(_.toInt).getOrElse(8080)
 
   /** Paths where the static content served by the server is stored */
   private val WEB_STATIC_PATH = "src/main/www"
@@ -27,29 +27,15 @@ object WebServer extends cask.MainRoutes:
   private def hexToRgb(hex: String): Int =
     Integer.parseInt(hex.stripPrefix("#"), 16)
 
-  case class BoidData(x: Float, y: Float, vx: Float, vy: Float, size: Float, rgbHex: String)
-  given BoidDataRW: ReadWriter[BoidData] =
-    readwriter[ujson.Value].bimap[BoidData](
-      boid =>
-        ujson.Obj(
-          "x" -> boid.x,
-          "y" -> boid.y,
-          "vx" -> boid.vx,
-          "vy" -> boid.vy,
-          "size" -> boid.size,
-          "rgb" -> boid.rgbHex
-        ),
-      json =>
-        val obj = json.obj
-        BoidData(
-          obj("x").num.toFloat,
-          obj("y").num.toFloat,
-          obj("vx").num.toFloat,
-          obj("vy").num.toFloat,
-          obj.get("size").map(_.num.toFloat).getOrElse(Boids.DEFAULT_SIZE),
-          obj.get("rgb").map(_.str).getOrElse(rgbToHex(Boids.DEFAULT_COLOR.getRGB()))
-        )
-    )
+  @upickle.implicits.serializeDefaults(true)
+  case class BoidData(
+      x: Float,
+      y: Float,
+      vx: Float,
+      vy: Float,
+      size: Float = Boids.DEFAULT_SIZE,
+      rgbHex: String = rgbToHex(Boids.DEFAULT_COLOR.getRGB())
+  ) derives ReadWriter
   case class Config(initialBoids: BoidSequence, physics: Physics) derives ReadWriter
   case class Update(elapsedMs: Double, boids: BoidSequence) derives ReadWriter
 

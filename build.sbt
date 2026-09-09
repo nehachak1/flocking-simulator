@@ -1,6 +1,6 @@
 name := "boids"
-scalaVersion := "3.7.2"
-scalacOptions ++= Seq("-deprecation", "-feature", "-Xfatal-warnings")
+scalaVersion := "3.9.0"
+scalacOptions ++= Seq("-deprecation", "-feature", "-Werror")
 run / fork := true
 Global / cancelable := true
 
