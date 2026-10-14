@@ -3,6 +3,7 @@ package boids
 import cs214.{BoidNil, BoidCons, BoidSequence, Vector2}
 import scala.util.Random
 import java.awt.Color
+import ujson.Arr
 
 class World(val physics: Physics):
   def tick(boids: BoidSequence): BoidSequence = tickWorld(boids, physics)
@@ -17,7 +18,12 @@ object World:
     val initialSpeed = Random.between(physics.minimumSpeed, physics.maximumSpeed)
     val initialVelocity = Vector2.UnitUp.rotate(initialRotation) * initialSpeed
 
-    Boid(initialPosition, initialVelocity)
+    // pick a random BoidClass
+    val boidClasses = Array(BoidClass.RedTeam,BoidClass.GreenTeam, BoidClass.BlueTeam)
+    val randomClass = boidClasses(Random.nextInt(boidClasses.length))
+    
+    // add randomClass to constructor
+    Boid(initialPosition, initialVelocity, randomClass)
 
   def createRandom(numBoids: Int, physics: Physics): BoidSequence =
     (0 until numBoids).foldLeft[BoidSequence](BoidNil()) { (seq, _) =>
@@ -40,7 +46,9 @@ case class Physics(
     avoidanceWeight: Float,
     cohesionWeight: Float,
     alignmentWeight: Float,
-    containmentWeight: Float
+    containmentWeight: Float,
+    //Added  to store the obstacles in the world
+    obstacles: List[Obstacle]= Nil
 )
 
 object Physics:
@@ -59,5 +67,7 @@ object Physics:
     avoidanceWeight = 1f,
     cohesionWeight = 0.001f,
     alignmentWeight = 0.027f,
-    containmentWeight = 0.5f
+    containmentWeight = 0.5f,
+    // Initialize with no obstacles
+    obstacles = Nil
   )

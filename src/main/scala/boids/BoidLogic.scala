@@ -89,7 +89,8 @@ def tickBoid(thisBoid: Boid, allBoids: BoidSequence, physics: Physics): Boid =
     else
       updatedVelocity
 
-  Boid(nextPosition, nextVelocity, thisBoid.size, thisBoid.color)
+  // Added thisBoid.boidClass for correct implementation
+  Boid(nextPosition, nextVelocity, thisBoid.boidClass, thisBoid.size)
 
 /** Returns all the given boids, one tick later */
 def tickWorld(allBoids: BoidSequence, physics: Physics): BoidSequence =
