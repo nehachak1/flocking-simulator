@@ -5,7 +5,7 @@ import java.awt.Color
 
 object Boids:
   val DEFAULT_SIZE: Float = 1f
-  val DEFAULT_COLOR: Color = Color.BLUE
+  val DEFAULT_BOID_CLASS: BoidClass = BoidClass.RedTeam
 
 /**
   * Represents the distinct teams.
@@ -30,9 +30,7 @@ case class Boid(
     velocity: Vector2,
     boidClass: BoidClass,
     size: Float = Boids.DEFAULT_SIZE
-    ):
-      //Color is automatically determined
-      val color: Color = boidClass.classToColor
+    )
 
 /**
   * Represents a static rectangular obstacle in the boid world.
@@ -46,8 +44,7 @@ case class Obstacle(
   position: Vector2,
   width: Float,
   height: Float,
-  allowedBoids: BoidClass
-  // we could add a random attraction / avoidance factor
+  allowedBoids: BoidClass,
+  obstacleForceFactor: Float
 ): 
   require(width > 0f && height >0f, "height and width have to be positive")
-  val color: Color = allowedBoids.classToColor
