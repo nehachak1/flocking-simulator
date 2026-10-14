@@ -144,7 +144,7 @@ class Canvas {
         const { x, y } = this.transform(boid);
         const norm = Math.sqrt(boid.vx * boid.vx + boid.vy * boid.vy);
         const scale = boid.size ?? 1.0;
-        let style = boid.rgb ?? DEFAULT_BOID_COLOR;
+        let style = boid.rgbHex ?? DEFAULT_BOID_COLOR;
 
         if (isRef) {
             style = REF_COLOR
