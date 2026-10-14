@@ -77,9 +77,10 @@ object WebServer extends cask.MainRoutes:
   var world: World = World(Physics.default)
   var boids: BoidSequence = cs214.BoidNil()
 
-  def initializeRandom(physics: Physics, boidsCount: Int) = synchronized {
+  // Added SingleColor attribute
+  def initializeRandom(physics: Physics, boidsCount: Int, singleColor: Boolean) = synchronized {
     world = World(physics)
-    boids = World.createRandom(boidsCount, physics)
+    boids = World.createRandom(boidsCount, physics, singleColor)
   }
 
   def initializeWith(physics: Physics, initialBoids: BoidSequence) = synchronized {
@@ -116,7 +117,12 @@ object WebServer extends cask.MainRoutes:
 
   @cask.postJson("/initializeRandom")
   def postInitializeRandom(boidsCount: Int, physics: Physics) =
-    initializeRandom(physics, boidsCount)
+    initializeRandom(physics, boidsCount, false)
+    Config(boids, world.physics)
+
+  @cask.postJson("/initializeRandomSingleColor")
+  def postInitializeRandomSingleColor(boidsCount: Int, physics: Physics) =
+    initializeRandom(physics, boidsCount, true)
     Config(boids, world.physics)
 
   @cask.postJson("/initializeWith")

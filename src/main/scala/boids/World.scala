@@ -4,12 +4,15 @@ import cs214.{BoidNil, BoidCons, BoidSequence, Vector2}
 import scala.util.Random
 import java.awt.Color
 import ujson.Arr
+import boids.Boids.DEFAULT_BOID_CLASS
 
 class World(val physics: Physics):
   def tick(boids: BoidSequence): BoidSequence = tickWorld(boids, physics)
 
+
+// Added a SingleColor attribute to determine if all boids have the same color or not
 object World:
-  def createRandomBoid(physics: Physics): Boid =
+  def createRandomBoid(physics: Physics, singleColor: Boolean): Boid =
     val x = Random.between(physics.limits.xmin.toFloat, physics.limits.xmax.toFloat)
     val y = Random.between(physics.limits.ymin.toFloat, physics.limits.ymax.toFloat)
     val initialPosition = Vector2(x, y)
@@ -18,16 +21,15 @@ object World:
     val initialSpeed = Random.between(physics.minimumSpeed, physics.maximumSpeed)
     val initialVelocity = Vector2.UnitUp.rotate(initialRotation) * initialSpeed
 
-    // pick a random BoidClass
-    val boidClasses = Array(BoidClass.RedTeam,BoidClass.GreenTeam, BoidClass.BlueTeam)
-    val randomClass = boidClasses(Random.nextInt(boidClasses.length))
-    
-    // add randomClass to constructor
-    Boid(initialPosition, initialVelocity, randomClass)
+    if singleColor then Boid(initialPosition, initialVelocity, DEFAULT_BOID_CLASS) else
+      // Added method for color randomisation if singleColor is false
+      val boidClasses = Array(BoidClass.RedTeam,BoidClass.GreenTeam, BoidClass.BlueTeam)
+      val randomClass = boidClasses(Random.nextInt(boidClasses.length))
+      Boid(initialPosition, initialVelocity, randomClass)
 
-  def createRandom(numBoids: Int, physics: Physics): BoidSequence =
+  def createRandom(numBoids: Int, physics: Physics, singleColor: Boolean): BoidSequence =
     (0 until numBoids).foldLeft[BoidSequence](BoidNil()) { (seq, _) =>
-      BoidCons(createRandomBoid(physics), seq)
+      BoidCons(createRandomBoid(physics, singleColor), seq)
     }
 
 case class BoundingBox(
