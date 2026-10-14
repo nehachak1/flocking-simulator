@@ -34,7 +34,8 @@ object WebServer extends cask.MainRoutes:
       vx: Float,
       vy: Float,
       size: Float = Boids.DEFAULT_SIZE,
-      rgbHex: String = rgbToHex(Boids.DEFAULT_COLOR.getRGB())
+      boidClass: BoidClass = Boids.DEFAULT_BOID_CLASS,
+      rgbHex: String = rgbToHex(Boids.DEFAULT_BOID_CLASS.classToColor.getRGB()) 
   ) derives ReadWriter
   case class Config(initialBoids: BoidSequence, physics: Physics) derives ReadWriter
   case class Update(elapsedMs: Double, boids: BoidSequence) derives ReadWriter
@@ -52,7 +53,8 @@ object WebServer extends cask.MainRoutes:
                 head.velocity.x,
                 head.velocity.y,
                 head.size,
-                rgbToHex(head.color.getRGB())
+                head.boidClass,
+                rgbToHex(head.boidClass.classToColor.getRGB()),
               ) +: acc,
               tail
             )
@@ -63,7 +65,7 @@ object WebServer extends cask.MainRoutes:
         def rec(acc: BoidSequence, remaining: Seq[BoidData]): BoidSequence = remaining match
           case head :: tail => rec(
               BoidCons(
-                new Boid(Vector2(head.x, head.y), Vector2(head.vx, head.vy), head.size, Color(hexToRgb(head.rgbHex))),
+                new Boid(Vector2(head.x, head.y), Vector2(head.vx, head.vy), head.boidClass, head.size),
                 acc
               ),
               tail
@@ -71,6 +73,8 @@ object WebServer extends cask.MainRoutes:
           case Nil => acc
         rec(BoidNil(), dataSeq)
     )
+  given vector2RW: upickle.default.ReadWriter[Vector2] = upickle.default.macroRW
+  given obstacleRW: upickle.default.ReadWriter[Obstacle] = upickle.default.macroRW
   given physicsRW: upickle.default.ReadWriter[Physics] = upickle.default.macroRW
   given boundingBoxRW: upickle.default.ReadWriter[BoundingBox] = upickle.default.macroRW
 

@@ -2,7 +2,7 @@ package boids
 
 import cs214.{BoidSequence, Vector2}
 import java.awt.Color
-
+import upickle.default.*;
 object Boids:
   val DEFAULT_SIZE: Float = 1f
   val DEFAULT_BOID_CLASS: BoidClass = BoidClass.RedTeam
@@ -11,7 +11,7 @@ object Boids:
   * Represents the distinct teams.
   * Each team has a specific collor mapping.
   */ 
-enum BoidClass:
+enum BoidClass derives ReadWriter:
   case RedTeam
   case GreenTeam
   case BlueTeam
@@ -28,7 +28,7 @@ enum BoidClass:
 case class Boid(
     position: Vector2,
     velocity: Vector2,
-    boidClass: BoidClass,
+    boidClass: BoidClass = Boids.DEFAULT_BOID_CLASS,
     size: Float = Boids.DEFAULT_SIZE
     )
 
