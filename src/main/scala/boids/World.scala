@@ -49,8 +49,9 @@ case class Physics(
     cohesionWeight: Float,
     alignmentWeight: Float,
     containmentWeight: Float,
-    //Added  to store the obstacles in the world
-    obstacles: List[Obstacle]= Nil
+    //Added to store the obstacles in the world
+    obstacles: List[Obstacle]= Nil,
+    obstacleAvoidanceRadius: Float = 50f 
 )
 
 object Physics:
