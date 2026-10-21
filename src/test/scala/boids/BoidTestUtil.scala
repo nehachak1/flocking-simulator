@@ -103,12 +103,19 @@ def seqBoidToJson(boids: Seq[Boid]) =
       Some("vx" -> ujson.Num(b.velocity.x)),
       Some("vy" -> ujson.Num(b.velocity.y)),
       if b.size != Boids.DEFAULT_SIZE then Some("size" -> ujson.Num(b.size)) else None,
-      if b.color != Boids.DEFAULT_COLOR then Some("rgb" -> ujson.Str(rgbToHex(b.color.getRGB()))) else None
+      // if b.color != Boids.DEFAULT_COLOR then Some("rgb" -> ujson.Str(rgbToHex(b.color.getRGB()))) else None 
     )
     ujson.Obj.from(jsonFields.filter(_.isDefined).map(_.get).toSeq)
   )
 
+given vector2ReadWriter: upickle.default.ReadWriter[cs214.Vector2] =
+  upickle.default.readwriter[ujson.Value].bimap[cs214.Vector2](
+    v => ujson.Obj("x" -> v.x, "y" -> v.y),
+    json => cs214.Vector2(json("x").num.toFloat, json("y").num.toFloat)
+  )
+
 given boundingBoxWriter: upickle.default.ReadWriter[BoundingBox] = upickle.default.macroRW
+given obstacleWriter: upickle.default.ReadWriter[Obstacle] = upickle.default.macroRW
 given physicsWriter: upickle.default.ReadWriter[Physics] = upickle.default.macroRW
 
 def generateTestCase(name: String, initialBoids: Seq[Boid], physics: Physics, steps: Int = 50) =
