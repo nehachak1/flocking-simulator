@@ -31,20 +31,3 @@ case class Boid(
     boidClass: BoidClass = Boids.DEFAULT_BOID_CLASS,
     size: Float = Boids.DEFAULT_SIZE
     )
-
-/**
-  * Represents a static rectangular obstacle in the boid world.
-  * 
-  * @param position The center coordinate of the obstacle
-  * @param width the size of the obstacle in the x-coordinates
-  * @param height the size of the obstacle in the y-coordinates
-  * @param allowedBoids the class of boids that don't have to avoid the obstacle
-  */      
-case class Obstacle(
-  position: Vector2,
-  width: Float,
-  height: Float,
-  allowedBoids: BoidClass,
-  obstacleForceFactor: Float
-): 
-  require(width > 0f && height >0f, "height and width have to be positive")
