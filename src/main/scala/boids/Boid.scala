@@ -18,10 +18,10 @@ enum BoidClass derives ReadWriter:
   
   /**
     * Converts the BoidClass to its correponding color. */
-  def classToColor: Color = this match
+  def classToColor: Color = (this match
     case RedTeam => Color(255,0,0)
     case GreenTeam => Color (0, 255, 0)
-    case BlueTeam => Color(0,0,255)
+    case BlueTeam => Color(0,0,255)).ensuring(_ != null)
 
 
 // Added BoidClass for team-based behaviors

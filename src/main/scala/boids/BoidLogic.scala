@@ -66,9 +66,16 @@ def containmentForce(thisBoid: Boid, limits: BoundingBox): Vector2 = {
   force
 }
 
-/** Force pushing boids away from obstacles */
+/** Computes repulsion from obstacles the boid is not allowed to pass through.
+  * @param thisBoid boid receiving the force
+  * @param obstacles obstacles to check
+  * @param avoidanceRadius positive distance over which obstacles repel
+  * @return the summed obstacle avoidance vector
+  */
 def obstacleAvoidanceForce(thisBoid: Boid, obstacles: List[Obstacle], avoidanceRadius: Float): Vector2 =
-  require(avoidanceRadius > 0f, "Obstacle avoidance radius must be greater than zero")
+  require(thisBoid != null && obstacles != null)
+  require(avoidanceRadius > 0f && avoidanceRadius.isFinite)
+
   obstacles.foldLeft(Vector2.Zero) { (force, obstacle) =>
     val canPass = (thisBoid.boidClass, obstacle.allowedBoids) match
       case (BoidClass.RedTeam, BoidClass.RedTeam) => true
@@ -105,7 +112,7 @@ def obstacleAvoidanceForce(thisBoid: Boid, obstacles: List[Obstacle], avoidanceR
         val (edgeDistance, outward) = distancesToEdges.minBy(_._1)
         val strength = obstacle.obstacleForceFactor * (1f - math.min(edgeDistance, avoidanceRadius) / avoidanceRadius)
         force + outward * strength
-  }
+  }.ensuring(result => result != null)
 
 def totalForce(thisBoid: Boid, allBoids: BoidSequence, physics: Physics): Vector2 =
   val withinPerceptionRadius = boidsWithinRadius(thisBoid, allBoids, physics.perceptionRadius)

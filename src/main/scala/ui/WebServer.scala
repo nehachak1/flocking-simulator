@@ -124,8 +124,14 @@ object WebServer extends cask.MainRoutes:
     initializeRandom(physics, boidsCount, false)
     Config(boids, world.physics)
 
+  /** Initializes a random world whose boids all use the default team.
+    * @param boidsCount number of boids to create
+    * @param physics parameters for the initialized world
+    * @return the initialized boids and physics configuration
+    */
   @cask.postJson("/initializeRandomSingleColor")
   def postInitializeRandomSingleColor(boidsCount: Int, physics: Physics) =
+    require(boidsCount >= 0 && physics != null)
     initializeRandom(physics, boidsCount, true)
     Config(boids, world.physics)
 
