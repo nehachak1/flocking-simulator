@@ -133,6 +133,7 @@ object WebServer extends cask.MainRoutes:
   def postInitializeRandomSingleColor(boidsCount: Int, physics: Physics) =
     require(boidsCount >= 0 && physics != null)
     initializeRandom(physics, boidsCount, true)
+    Config(boids, world.physics)
 
   @cask.postJson("/initializeWith")
   def postInitializeWith(initialBoids: BoidSequence, physics: Physics) =
