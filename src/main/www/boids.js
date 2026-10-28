@@ -370,7 +370,7 @@ class App {
 
     initializeWith = function(config) {
         let {reference, ...config_data} = config
-        return fetch('http://localhost:8080/initializeWith', {
+        return fetch('/initializeWith', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(config_data),
@@ -418,7 +418,7 @@ class App {
     }
 
     initializeRandomRequest = function(boidsCount, randomizeClasses) {
-         return fetch(`http://localhost:8080/initializeRandom`, {
+         return fetch('/initializeRandom', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(
@@ -437,7 +437,7 @@ class App {
     }
 
     testCaseRequest = function(preset) { 
-        return fetch(`http://localhost:8080/testCase/${preset}.json`, ABORT_TIMEOUT()); 
+        return fetch(`/testCase/${preset}.json`, ABORT_TIMEOUT()); 
     }
 
     selectPreset = function(preset) {
@@ -536,7 +536,7 @@ class App {
         for (const tb of this.textboxes) {
             tb.addEventListener("input", delay(() => this.changeTextboxes(), 200));
         }
-        fetch('http://localhost:8080/testCases', ABORT_TIMEOUT())
+        fetch('/testCases', ABORT_TIMEOUT())
             .then((response) => response.json())
             .then((testCases) => {
                 for (const testCase of testCases) {
@@ -577,7 +577,7 @@ class App {
         }
         this.fetching = true;
         var oldStepIndex = this.stepIndex;
-        return fetch(`http://localhost:8080/get`, ABORT_TIMEOUT())
+        return fetch('/get', ABORT_TIMEOUT())
             .then((response) => response.json())
             .then((boidJson) => {
                 if (this.stepIndex == oldStepIndex) {
