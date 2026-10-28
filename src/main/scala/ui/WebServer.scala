@@ -13,6 +13,7 @@ object WebServer extends cask.MainRoutes:
   override def host: String = sys.env.getOrElse("CS214_HOST", "127.0.0.1")
   override def port: Int = sys.env.get("CS214_PORT").map(_.toInt).getOrElse(8080)
 
+  override def debugMode: Boolean = true
   /** Paths where the static content served by the server is stored */
   private val WEB_STATIC_PATH = "src/main/www"
   private def HTML_STATIC_FILE =
@@ -35,9 +36,23 @@ object WebServer extends cask.MainRoutes:
       vy: Float,
       size: Float = Boids.DEFAULT_SIZE,
       boidClass: BoidClass = Boids.DEFAULT_BOID_CLASS,
-      rgbHex: String = rgbToHex(Boids.DEFAULT_BOID_CLASS.classToColor.getRGB()) 
+      rgbHex: String = rgbToHex(Boids.DEFAULT_BOID_CLASS.classToColor.getRGB())
   ) derives ReadWriter
-  case class Config(initialBoids: BoidSequence, physics: Physics) derives ReadWriter
+
+  case class ObstacleData(
+      position_x: Float,
+      position_y: Float,
+      width: Float,
+      height: Float,
+      allowedBoids: BoidClass = Obstacles.DEFAULT_OBSTACLE_CLASS,
+      rgbHex: String = rgbToHex(
+        Obstacles.DEFAULT_OBSTACLE_CLASS.classToColor.getRGB()
+      ),
+      obstacleForceFactor: Float = Obstacles.DEFAULT_OBSTACLE_FORCE_FACTOR
+  ) derives ReadWriter
+
+  case class Config(initialBoids: BoidSequence, physics: Physics)
+      derives ReadWriter
   case class Update(elapsedMs: Double, boids: BoidSequence) derives ReadWriter
 
   // BoidSequence – JSON reader and writer (upickle)
@@ -74,7 +89,27 @@ object WebServer extends cask.MainRoutes:
         rec(BoidNil(), dataSeq)
     )
   given vector2RW: upickle.default.ReadWriter[Vector2] = upickle.default.macroRW
-  given obstacleRW: upickle.default.ReadWriter[Obstacle] = upickle.default.macroRW
+  given obstacleRW: upickle.default.ReadWriter[Obstacle] =
+    readwriter[ObstacleData].bimap[Obstacle](
+      obstacle =>
+        ObstacleData(
+          obstacle.position.x,
+          obstacle.position.y,
+          obstacle.width,
+          obstacle.height,
+          obstacle.allowedBoids,
+          rgbToHex(obstacle.allowedBoids.classToColor.getRGB()),
+          obstacle.obstacleForceFactor
+        ),
+      obstacleData =>
+        Obstacle(
+          Vector2(obstacleData.position_x, obstacleData.position_y),
+          obstacleData.width,
+          obstacleData.height,
+          obstacleData.allowedBoids,
+          obstacleData.obstacleForceFactor
+        )
+    )
   given physicsRW: upickle.default.ReadWriter[Physics] = upickle.default.macroRW
   given boundingBoxRW: upickle.default.ReadWriter[BoundingBox] = upickle.default.macroRW
 
