@@ -10,7 +10,12 @@ const BACKGROUND_COLOR = "#FAFAFA"
 const REF_COLOR = "#8AE234AA"
 // Default color of the boids if their color is not sent in the request
 const DEFAULT_BOID_COLOR = "#FF0000"
+// Default color of the obstacles if their color is not sent in the request
 const DEFAULT_OBSTACLE_COLOR = "#0000FF"
+// Default obstacle avoidance radius, should correspond to the server default
+// In the future, this should be handled via request to the server
+const DEFAULT_OBSTACLE_AVOIDANCE_RADIUS = 50
+
 // The base size of a boid on screen (which is then scaled by a scale factor)
 const BOID_SIZE = 3
 
@@ -268,12 +273,14 @@ class App {
 
     activateTextboxes = function() {
         this.initConfigBox.disabled = false;
+        this.obstaclesConfigBox.disabled = false;
         this.boidsCountInput.disabled = false;
         this.textboxes.forEach((tb) => tb.disabled = false);
     }
 
     deactivateTextboxes = function() {
         this.initConfigBox.disabled = true;
+        this.obstaclesConfigBox.disabled = true;
         this.boidsCountInput.disabled = true;
         this.textboxes.forEach((tb) => tb.disabled = true);
     }
@@ -384,6 +391,8 @@ class App {
                 this.activateReference(testCase.reference || []);
                 this.initConfigBox.value = JSON.stringify(testCase.initialBoids);
                 const { limits, ...physics } = testCase.physics;
+                this.obstaclesConfigBox.value = "";  // obstacles config box value must be reset because the request may not contain the 'obstacles' key
+                document.getElementById('obstacleAvoidanceRadius').value = DEFAULT_OBSTACLE_AVOIDANCE_RADIUS; // dirty way of setting obstacleAvoidanceRadius when not present in the request data, this is to keep backwards compatibility
                 for (const obj of [limits, physics]) {
                   for (const [param, value] of Object.entries(obj)) {
                         if (param === 'obstacles') {
@@ -442,14 +451,21 @@ class App {
 
     tryConfiguration = function() {
         try {
-            return this.initializeWith({
-              initialBoids: JSON.parse(this.initConfigBox.value),
-              physics: {
+            const physics = this.obstaclesConfigBox.value === '' ? {
+                limits: this.inputsToObject(this.limitsInputs),
+                  ...this.inputsToObject(this.physicsInputs)
+            }
+            : {
                   limits: this.inputsToObject(this.limitsInputs),
+                  obstacles: JSON.parse(this.obstaclesConfigBox.value),
                   ...this.inputsToObject(this.physicsInputs)
               }
+            return this.initializeWith({
+              initialBoids: JSON.parse(this.initConfigBox.value),
+              physics: physics
             });
         } catch (e) {
+            console.log(e);
             return false;
         }
     }
@@ -498,6 +514,9 @@ class App {
         this.initConfigBox.addEventListener(
             "input",
             delay(() => this.changeTextboxes(), 200));
+        this.obstaclesConfigBox.addEventListener(
+            "input",
+            delay(() => this.changeTextboxes(), 200));
         for (const tb of this.textboxes) {
             tb.addEventListener("input", delay(() => this.changeTextboxes(), 200));
         }
@@ -530,7 +549,7 @@ class App {
                 this.referenceCheckbox.checked &&
                 this.stepIndex < this.reference.length &&
                 this.reference[this.stepIndex],
-            obstacles: this.initial.physics.obstacles
+            obstacles:  this.initial ? this.initial.physics.obstacles : null
         }).render();
     }
 
