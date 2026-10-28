@@ -208,6 +208,7 @@ class Canvas {
 
 class App {
     DEFAUlT_RANDOM_BOIDS_COUNT = 500;
+    DEFAULT_RANDOMIZE_CLASSES = false;
     MAX_RANDOM_BOIDS_COUNT = 10000
 
     initConfigBox = document.getElementById("initConfig");
@@ -218,6 +219,8 @@ class App {
     textboxes = [...this.limitsInputs, ...this.physicsInputs];
     boidsCountElem = document.getElementById("boidsCount");
     boidsCountInput = document.querySelector("#boidsCount input");
+    randomizeClassesElem = document.getElementById("randomizeClasses");
+    randomizeClassesInput = document.querySelector("#randomizeClasses input");
 
     resetViewportButton = document.getElementById("resetViewButton");
     runButton = document.getElementById("runButton");
@@ -233,6 +236,7 @@ class App {
     lastFetchDate = 0;
     stepIndex = 0;
     lastRandomBoidsCount = this.DEFAUlT_RANDOM_BOIDS_COUNT;
+    lastRandomizeClasses = this.DEFAULT_RANDOMIZE_CLASSES;
 
     textboxesEditable = true;
     viewActive = false;
@@ -275,6 +279,7 @@ class App {
         this.initConfigBox.disabled = false;
         this.obstaclesConfigBox.disabled = false;
         this.boidsCountInput.disabled = false;
+        this.randomizeClassesInput.disabled = false;
         this.textboxes.forEach((tb) => tb.disabled = false);
     }
 
@@ -282,6 +287,7 @@ class App {
         this.initConfigBox.disabled = true;
         this.obstaclesConfigBox.disabled = true;
         this.boidsCountInput.disabled = true;
+        this.randomizeClassesInput.disabled = true;
         this.textboxes.forEach((tb) => tb.disabled = true);
     }
 
@@ -411,7 +417,8 @@ class App {
             .catch((err) => this.serverDown(err));
     }
 
-    initializeRandomRequest = function(boidsCount) { return fetch(`http://localhost:8080/initializeRandom`, {
+    initializeRandomRequest = function(boidsCount, randomizeClasses) {
+         return fetch(`http://localhost:8080/initializeRandom`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(
@@ -421,7 +428,8 @@ class App {
                     {
                         limits: this.inputsToObject(this.limitsInputs),
                         ...this.inputsToObject(this.physicsInputs)
-                    }
+                    },
+                    randomizeClasses: randomizeClasses
                 }
             ),
             ...ABORT_TIMEOUT()
@@ -433,7 +441,7 @@ class App {
     }
 
     selectPreset = function(preset) {
-        return this.handleTestCaseResponse(preset == "random" ? this.initializeRandomRequest(this.lastRandomBoidsCount) : this.testCaseRequest(preset))
+        return this.handleTestCaseResponse(preset == "random" ? this.initializeRandomRequest(this.lastRandomBoidsCount, this.lastRandomizeClasses) : this.testCaseRequest(preset))
     }
 
     inputsToObject = function(inputs) {
@@ -492,17 +500,26 @@ class App {
             }
         });
         this.boidsCountElem.style.visibility="hidden";
+        this.randomizeClassesElem.style.visibility="hidden";
         this.boidsCountInput.addEventListener("input", (e) => {
             if (e.target.value > 0 && e.target.value <= this.MAX_RANDOM_BOIDS_COUNT && e.target.value != this.lastRandomBoidsCount) {
                 this.lastRandomBoidsCount = e.target.value;
-                this.handleTestCaseResponse(this.initializeRandomRequest(this.lastRandomBoidsCount));
+                this.handleTestCaseResponse(this.initializeRandomRequest(this.lastRandomBoidsCount, this.lastRandomizeClasses));
+            }
+        })
+        this.randomizeClassesInput.addEventListener("input", (e) => {
+            if ( e.target.checked != this.lastRandomizeClasses) {
+                this.lastRandomizeClasses = e.target.checked;
+                this.handleTestCaseResponse(this.initializeRandomRequest(this.lastRandomBoidsCount, this.lastRandomizeClasses));
             }
         })
         this.stepButton.addEventListener("click", () => this.step());
         this.resetButton.addEventListener("click", () => this.reset());
         this.presetsSelect.addEventListener("change", (event) => {
             this.boidsCountElem.style.visibility = event.target.value == "random" ? "visible" : "hidden";
+            this.randomizeClassesElem.style.visibility = event.target.value == "random" ? "visible" : "hidden";
             this.boidsCountInput.value = this.lastRandomBoidsCount;
+            this.randomizeClassesInput.value = this.lastRandomizeClasses;
             if (event.target.value == "custom") {
                 this.initializeWith(this.initial);
                 this.nonPresetReadyState();

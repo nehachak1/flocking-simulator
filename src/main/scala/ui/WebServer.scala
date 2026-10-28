@@ -153,20 +153,16 @@ object WebServer extends cask.MainRoutes:
   @cask.getJson("/testCases")
   def getTestCases() = os.list(os.pwd / "src" / "test" / "json").map(_.baseName)
 
-  @cask.postJson("/initializeRandom")
-  def postInitializeRandom(boidsCount: Int, physics: Physics) =
-    initializeRandom(physics, boidsCount, false)
-    Config(boids, world.physics)
-
-  /** Initializes a random world whose boids all use the default team.
+  /** Initializes a random world.
     * @param boidsCount number of boids to create
     * @param physics parameters for the initialized world
+    * @param randomizeClasses whether to use random classes or the default class
     * @return the initialized boids and physics configuration
     */
-  @cask.postJson("/initializeRandomSingleColor")
-  def postInitializeRandomSingleColor(boidsCount: Int, physics: Physics) =
+  @cask.postJson("/initializeRandom")
+  def postInitializeRandom(boidsCount: Int, physics: Physics, randomizeClasses: Boolean) =
     require(boidsCount >= 0 && physics != null)
-    initializeRandom(physics, boidsCount, true)
+    initializeRandom(physics, boidsCount, !randomizeClasses)
     Config(boids, world.physics)
 
   @cask.postJson("/initializeWith")
