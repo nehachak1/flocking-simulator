@@ -13,7 +13,6 @@ object WebServer extends cask.MainRoutes:
   override def host: String = sys.env.getOrElse("CS214_HOST", "127.0.0.1")
   override def port: Int = sys.env.get("CS214_PORT").map(_.toInt).getOrElse(8080)
 
-  override def debugMode: Boolean = true
   /** Paths where the static content served by the server is stored */
   private val WEB_STATIC_PATH = "src/main/www"
   private def HTML_STATIC_FILE =

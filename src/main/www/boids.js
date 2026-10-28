@@ -465,7 +465,6 @@ class App {
               physics: physics
             });
         } catch (e) {
-            console.log(e);
             return false;
         }
     }
