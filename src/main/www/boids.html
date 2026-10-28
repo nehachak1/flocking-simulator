@@ -26,6 +26,7 @@
         <legend>initial configuration</legend>
         <select id="presets" for="initConfig" autocomplete="off"></select>
         <textarea id="initConfig" rows=10 autocomplete="off"></textarea>
+        <textarea id="obstaclesConfig" rows=5 autocomplete="off"></textarea>
       </fieldset>
       <section id="boidsCount" class="inputs">
         <label for="boidsCount">boids count</label>
@@ -88,6 +89,10 @@
         <div>
           <label for="maximumSpeed">maximum speed</label>
           <input type="text" inputmode="numeric" id="maximumSpeed" />
+        </div>
+        <div>
+          <label for="obstacleAvoidanceRadius">Obstacle avoidance radius</label>
+          <input type="text" inputmode="numeric" id="obstacleAvoidanceRadius" />
         </div>
       </fieldset>
       <hr>
