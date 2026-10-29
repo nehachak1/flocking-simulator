@@ -3,6 +3,7 @@ package boids
 import munit.Assertions.*
 import cs214.*
 import scala.annotation.targetName
+import boids.World.createRandom
 
 val DELTA = 0.005f
 
@@ -26,6 +27,75 @@ def equalsBoid(b1: Boid, b2: Boid): Boolean =
     equalsFloat(b1.position.y, b2.position.y) &&
     equalsFloat(b1.velocity.x, b2.velocity.x) &&
     equalsFloat(b1.velocity.y, b2.velocity.y)
+
+/** Checks whether a boid is colliding with an obstacle
+  *
+  * @param boid
+  *   the checked boid
+  * @param obstacle
+  *   the checked obstacle
+  */
+def isBoidColliding(boid: Boid, obstacle: Obstacle): Boolean =
+  boid.boidClass != obstacle.allowedBoids &&
+    boid.position.x >= obstacle.position.x - obstacle.width / 2 &&
+    boid.position.x <= obstacle.position.x + obstacle.width / 2 &&
+    boid.position.y >= obstacle.position.y - obstacle.height / 2 &&
+    boid.position.y <= obstacle.position.y + obstacle.height / 2
+
+/** Asserts that a given boid sequence doesn't contain a collision with given
+  * obstacles
+  *
+  * @param boids
+  *   the checked boid sequence
+  * @param obstacle
+  *   list of obstacles to be checked against
+  */
+def assertNoCollisions(boids: BoidSequence, obstacles: List[Obstacle]): Unit =
+  boids match
+    case BoidCons(boid, tail) =>
+      obstacles.foreach(obstacle =>
+        assert(
+          !isBoidColliding(boid, obstacle),
+          f"Collision of boid at ${boid.position} with obstacle at ${obstacle.position} with dimensions: w:${obstacle.width}, h:${obstacle.height}"
+        )
+      )
+      assertNoCollisions(tail, obstacles)
+    case _ =>
+
+/** A test that generates a random sequence of boids and performs multiple steps
+  * of the simulation while checking that there is no collision with the
+  * obstacles
+  *
+  * @param boidCount
+  *   number of boids to be randomly spawned in the world
+  * @param stepCount
+  *   number of steps for the simulation
+  */
+def runRandomObstacleTest(boidCount: Int, stepCount: Int) =
+  val physics = Physics(
+    limits = Physics.defaultLimits,
+    minimumSpeed = 2f,
+    maximumSpeed = 5f,
+    perceptionRadius = 80f,
+    avoidanceRadius = 15f,
+    avoidanceWeight = 1f,
+    cohesionWeight = 0.001f,
+    alignmentWeight = 0.027f,
+    containmentWeight = 0.5f,
+    obstacles = List(
+      Obstacle(Vector2(0, 0), 20, 50, BoidClass.GreenTeam),
+      Obstacle(Vector2(-200, -100), 80, 40, BoidClass.RedTeam),
+      Obstacle(Vector2(500, 0), 40, 50, BoidClass.BlueTeam),
+      Obstacle(Vector2(800, 800), 30, 30, BoidClass.RedTeam)
+    )
+  );
+  val boids = createRandom(boidCount, physics, false).filter(boid =>
+    physics.obstacles.forall(!isBoidColliding(boid, _))
+  )
+  (1 to stepCount).foldLeft(boids)((world, _) =>
+    assertNoCollisions(world, physics.obstacles)
+    tickWorld(world, physics)
+  )
 
 def boidSequenceToSeqBoid(bs: BoidSequence): Seq[Boid] =
   Seq.unfold(bs)(s => Option.unless(s.isEmpty)((s.head, s.tail)))

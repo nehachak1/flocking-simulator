@@ -16,6 +16,8 @@ object Obstacles:
   *   the size of the obstacle in the y-coordinates
   * @param allowedBoids
   *   the class of boids that don't have to avoid the obstacle
+  * @param obstacleForceFactor
+  *   factor of the avoidance force caused by the obstacle
   */
 case class Obstacle(
     position: Vector2,
