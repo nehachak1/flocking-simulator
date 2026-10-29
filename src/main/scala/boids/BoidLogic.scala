@@ -77,11 +77,7 @@ def obstacleAvoidanceForce(thisBoid: Boid, obstacles: List[Obstacle], avoidanceR
   require(avoidanceRadius > 0f && avoidanceRadius.isFinite)
 
   obstacles.foldLeft(Vector2.Zero) { (force, obstacle) =>
-    val canPass = (thisBoid.boidClass, obstacle.allowedBoids) match
-      case (BoidClass.RedTeam, BoidClass.RedTeam) => true
-      case (BoidClass.BlueTeam, BoidClass.BlueTeam) => true
-      case (BoidClass.GreenTeam, BoidClass.GreenTeam) => true
-      case _ => false
+    val canPass = thisBoid.boidClass == obstacle.allowedBoids
 
     if canPass then force
     else
