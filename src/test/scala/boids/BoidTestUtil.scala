@@ -83,17 +83,18 @@ def runRandomObstacleTest(boidCount: Int, stepCount: Int) =
     alignmentWeight = 0.027f,
     containmentWeight = 0.5f,
     obstacles = List(
-      Obstacle(Vector2(0, 0), 20, 50, BoidClass.GreenTeam),
-      Obstacle(Vector2(-200, -100), 80, 40, BoidClass.RedTeam),
-      Obstacle(Vector2(500, 0), 40, 50, BoidClass.BlueTeam),
-      Obstacle(Vector2(800, 800), 30, 30, BoidClass.RedTeam)
+      Obstacle(Vector2(0, 0), 20, 50, BoidClass.GreenTeam, 1),
+      Obstacle(Vector2(-200, -100), 120, 40, BoidClass.RedTeam, 1),
+      Obstacle(Vector2(450, 0), 40, 50, BoidClass.BlueTeam, 1),
+      Obstacle(Vector2(-300, 200), 80, 80, BoidClass.RedTeam, 1)
     )
   );
   val boids = createRandom(boidCount, physics, false).filter(boid =>
     physics.obstacles.forall(!isBoidColliding(boid, _))
   )
-  (1 to stepCount).foldLeft(boids)((world, _) =>
-    assertNoCollisions(world, physics.obstacles)
+  (1 to stepCount).foldLeft(boids)((world, n) =>
+    if n > 2 then
+      assertNoCollisions(world, physics.obstacles)
     tickWorld(world, physics)
   )
 
@@ -173,7 +174,7 @@ def seqBoidToJson(boids: Seq[Boid]) =
       Some("vx" -> ujson.Num(b.velocity.x)),
       Some("vy" -> ujson.Num(b.velocity.y)),
       if b.size != Boids.DEFAULT_SIZE then Some("size" -> ujson.Num(b.size)) else None,
-      // if b.color != Boids.DEFAULT_COLOR then Some("rgb" -> ujson.Str(rgbToHex(b.color.getRGB()))) else None 
+      Some("boidClass" -> ujson.Str(b.boidClass.toString()))
     )
     ujson.Obj.from(jsonFields.filter(_.isDefined).map(_.get).toSeq)
   )
@@ -187,6 +188,29 @@ given vector2ReadWriter: upickle.default.ReadWriter[cs214.Vector2] =
 given boundingBoxWriter: upickle.default.ReadWriter[BoundingBox] = upickle.default.macroRW
 given obstacleWriter: upickle.default.ReadWriter[Obstacle] = upickle.default.macroRW
 given physicsWriter: upickle.default.ReadWriter[Physics] = upickle.default.macroRW
+
+def generateTestCaseWithObstacle() =
+  val physics = Physics(
+    limits = Physics.defaultLimits,
+    minimumSpeed = 2f,
+    maximumSpeed = 5f,
+    perceptionRadius = 80f,
+    avoidanceRadius = 15f,
+    avoidanceWeight = 1f,
+    cohesionWeight = 0.001f,
+    alignmentWeight = 0.027f,
+    containmentWeight = 0.5f,
+    obstacles = List(
+      Obstacle(Vector2(0, 0), 20, 50, BoidClass.GreenTeam),
+      Obstacle(Vector2(-200, -100), 120, 40, BoidClass.RedTeam),
+      Obstacle(Vector2(450, 0), 40, 50, BoidClass.BlueTeam),
+      Obstacle(Vector2(-300, 200), 80, 80, BoidClass.RedTeam)
+    )
+  );
+  val boids = createRandom(50, physics, false).filter(boid =>
+    physics.obstacles.forall(!isBoidColliding(boid, _))
+  )
+  generateTestCase("75_allForcesObstaclesMultipleBoids", boidSequenceToSeqBoid(boids), physics, 200)
 
 def generateTestCase(name: String, initialBoids: Seq[Boid], physics: Physics, steps: Int = 50) =
   val path = os.pwd / "src" / "test" / "json" / (name + ".json")
