@@ -72,3 +72,6 @@ class BoidTest extends munit.FunSuite:
 
   test("all forces together on many boids"):
     runTestCase("60_allTogether")
+
+  test("random test with all forces and obstacles that checks an obstacle collision never happens"):
+    runRandomObstacleTest(200, 500)
