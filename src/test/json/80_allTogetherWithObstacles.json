@@ -1,0 +1,130 @@
+{
+    "initialBoids": [
+        {
+            "x": 34,
+            "y": -45,
+            "vx": -2,
+            "vy": 1,
+            "boidClass": "BlueTeam"
+        },
+        {
+            "x": 10,
+            "y": -145,
+            "vx": 2,
+            "vy": 1,
+            "boidClass": "BlueTeam"
+        },
+        {
+            "x": -90,
+            "y": -95,
+            "vx": 2,
+            "vy": -1,
+            "boidClass": "GreenTeam"
+        },
+        {
+            "x": 74,
+            "y": -275,
+            "vx": 2,
+            "vy": 1
+        },
+        {
+            "x": -380,
+            "y": -225,
+            "vx": 2,
+            "vy": -1,
+            "boidClass": "GreenTeam"
+        },
+        {
+            "x": -11,
+            "y": -75,
+            "vx": 2,
+            "vy": 1
+        },
+        {
+            "x": 74,
+            "y": -265,
+            "vx": -2,
+            "vy": -1,
+            "boidClass" : "BlueTeam"
+        },
+        {
+            "x": -380,
+            "y": -215,
+            "vx": 2,
+            "vy": 1,
+            "boidClass": "GreenTeam"
+        },
+        {
+            "x": -28,
+            "y": -75,
+            "vx": 2,
+            "vy": -1
+        }
+    ],
+    "physics": {
+        "limits": {
+            "xmin": -500,
+            "xmax": 500,
+            "ymin": -350,
+            "ymax": 350
+        },
+        "minimumSpeed": 2,
+        "maximumSpeed": 5,
+        "perceptionRadius": 80,
+        "avoidanceRadius": 15,
+        "avoidanceWeight": 1,
+        "cohesionWeight": 0.001,
+        "alignmentWeight": 0.027,
+        "containmentWeight": 0.5,
+        "obstacles": [
+            {
+                "position_x": 0,
+                "position_y": 0,
+                "width": 10,
+                "height": 10,
+                "allowedBoids": "BlueTeam"
+            },
+            {
+                "position_x": -360,
+                "position_y": -205,
+                "width": 10,
+                "height": 10,
+                "allowedBoids": "RedTeam"
+            },
+            {
+                "position_x": -360,
+                "position_y": -0,
+                "width": 10,
+                "height": 10,
+                "allowedBoids": "GreenTeam"
+            },
+            {
+                "position_x": 100,
+                "position_y": 225,
+                "width": 15,
+                "height": 30,
+                "allowedBoids": "RedTeam"
+            
+            },
+            {
+                "position_x": 230,
+                "position_y": -170,
+                "width": 20,
+                "height": 10,
+                "allowedBoids": "BlueTeam"
+            
+            },
+            {
+                "position_x": 100,
+                "position_y": -225,
+                "width": 35,
+                "height": 35,
+                "allowedBoids": "GreenTeam"
+    
+            }
+        
+        ],
+        "obstacleAvoidanceRadius": 30
+    },
+    "reference": []
+}
